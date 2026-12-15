@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06080d">
+  <title>AetherOps 3D — Spatial AI Incident War-Room &amp; Live System Simulator</title>
+  <meta name="description" content="Explore a live 3D service mesh, rehearse failures, diagnose simulated incidents, and export post-mortems with AetherOps 3D by Hassan Shahzada.">
+  <meta property="og:site_name" content="AetherOps 3D">
+  <meta property="og:description" content="A spatial incident war-room for exploring telemetry, rehearsing failures, and diagnosing outages in a simulated service mesh.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/vendor/three.min.js"></script>
+  <script defer src="js/vendor/OrbitControls.js"></script>
+  <script defer src="js/backend-engine.js"></script>
+  <script defer src="js/three-scene.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zm7 0v5h5M9 12h6m-6 4h6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.1M8 16.5h.1m4-9h5m-5 9h5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zm9 9-9 5-9-5m18 4-9 5-9-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+  </svg>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace sidebar">
+      <a class="brand" href="#topology" aria-label="AetherOps 3D home"><img src="assets/mark.svg" width="36" height="36" alt=""><div>AetherOps <b>3D</b><small>INCIDENT WAR-ROOM</small></div></a>
+      <div class="side-inner">
+        <div class="side-label">WORKSPACE</div>
+        <nav class="nav" aria-label="Workspace" role="tablist" aria-orientation="vertical">
+          <button id="tab-topology" role="tab" aria-controls="topology" aria-selected="true" data-tab="topology"><svg><use href="#i-cube"/></svg>Live Topology<span>01</span></button>
+          <button id="tab-chaos" role="tab" aria-controls="chaos" aria-selected="false" tabindex="-1" data-tab="chaos"><svg><use href="#i-bolt"/></svg>Chaos Lab<span>02</span></button>
+          <button id="tab-copilot" role="tab" aria-controls="copilot" aria-selected="false" tabindex="-1" data-tab="copilot"><svg><use href="#i-terminal"/></svg>AI Root-Cause<span>03</span></button>
+          <button id="tab-reports" role="tab" aria-controls="reports" aria-selected="false" tabindex="-1" data-tab="reports"><svg><use href="#i-file"/></svg>Post-Mortem<span>04</span></button>
+        </nav>
+        <div class="side-label system-label">ENVIRONMENT</div>
+        <div class="environment"><div class="env-icon"><svg><use href="#i-globe"/></svg></div><div><strong>Production Mesh</strong><small>us-east-1 · sandbox</small></div><i class="dot"></i></div>
+      </div>
+      <div class="side-footer">
+        <a class="zip-link" href="aetherops-3d.zip" download><svg><use href="#i-download"/></svg> Download Project<span>ZIP</span></a>
+        <div class="author"><div class="avatar">HS</div><div><strong>Hassan Shahzada</strong><small>Creator &amp; Engineer</small></div></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar"><div class="breadcrumb"><svg><use href="#i-grid"/></svg><span>Workspace</span><svg class="chevron"><use href="#i-chevron"/></svg><strong id="breadcrumb">Live Topology</strong></div><div class="top-meta"><span class="sandbox"><svg><use href="#i-shield"/></svg> SIMULATION MODE</span><span class="header-divider"></span><time id="clock"></time></div></header>
+      <main>
+        <div class="page-head"><div><div class="eyebrow"><i></i> SPATIAL OPERATIONS CENTER</div><h1 id="page-title">Live System Topology</h1><p id="page-description">Monitor service health and data flow across your distributed infrastructure.</p></div><div class="health-badge" id="health-badge"><i class="dot"></i><span id="health-text">All Systems Operational</span></div></div>
+        <section id="topology" role="tabpanel" aria-labelledby="tab-topology">
+          <div class="summary" id="summary"></div>
+          <div class="topology-layout">
+            <article class="panel map-panel"><div class="panel-head"><div><h2><svg><use href="#i-cube"/></svg> Infrastructure Mesh</h2><p>SPATIAL VIEW / CLUSTER-01</p></div><span class="live"><i class="dot"></i> LIVE</span></div>
+              <div class="scene" id="scene" aria-label="Interactive 3D service mesh"><div class="scene-canvas" id="scene-canvas"></div><div class="node-labels" id="node-labels"></div><div class="reticle" aria-hidden="true"></div><div class="scene-meta" aria-hidden="true">SYS.MESH / 01<br>REGION: US-EAST-1</div><div class="view-tools"><button id="rotate" class="icon-btn" aria-label="Auto-rotate" title="Auto-rotate" aria-pressed="true"><svg><use href="#i-rotate"/></svg></button><button id="center" class="icon-btn" aria-label="Reset camera" title="Reset camera"><svg><use href="#i-target"/></svg></button></div><div class="scene-help">Drag to rotate <b>·</b> Scroll to zoom</div></div>
+              <div class="panel-foot"><div class="legend"><span><i></i> Healthy</span><span><i></i> Degraded</span><span><i></i> Critical</span></div><span class="mono"><b>06</b> NODES / <b>07</b> LINKS</span></div>
+            </article>
+            <article class="panel telemetry-panel"><div class="panel-head"><div><h2><svg><use href="#i-activity"/></svg> Node Telemetry</h2><p>SELECT A NODE TO INSPECT</p></div></div><div id="node-telemetry"></div></article>
+          </div>
+          <article class="panel activity-panel"><div class="panel-head"><div><h2><svg><use href="#i-terminal"/></svg> Live Event Stream</h2><p>CLUSTER ACTIVITY / MOST RECENT FIRST</p></div><span class="live"><i class="dot"></i> STREAMING</span></div><div id="event-feed" class="event-feed"></div></article>
+        </section>
+        <section id="chaos" role="tabpanel" aria-labelledby="tab-chaos" hidden>
+          <div class="secondary-layout"><article class="panel"><div class="panel-head"><div><h2><svg><use href="#i-bolt"/></svg> Fault Injection</h2><p>SCENARIO LIBRARY / ISOLATED SANDBOX</p></div></div><div class="scenarios" id="scenarios"></div></article><article class="panel"><div class="panel-head"><div><h2><svg><use href="#i-shield"/></svg> Recovery Controls</h2><p>INCIDENT MITIGATION</p></div></div><div class="panel-body"><div id="recovery-state"></div><button id="heal" class="primary"><svg><use href="#i-shield"/></svg> Deploy Auto-Heal Patch</button><button class="quiet" data-go="topology">View live topology <svg><use href="#i-arrow"/></svg></button></div></article></div>
+          <article class="panel activity-panel"><div class="panel-head"><div><h2><svg><use href="#i-activity"/></svg> Dependency Impact</h2><p>LIVE SERVICE HEALTH</p></div></div><div id="impact-list" class="impact-list"></div></article>
+        </section>
+        <section id="copilot" role="tabpanel" aria-labelledby="tab-copilot" hidden>
+          <div class="secondary-layout"><article class="panel"><div class="panel-head"><div><h2><svg><use href="#i-terminal"/></svg> Diagnostic Console</h2><p>LOCAL RULE-BASED CORRELATION / NO EXTERNAL API</p></div><span class="live">READY</span></div><div id="terminal" class="terminal" role="log" aria-label="Diagnostic output"><p class="dim">&gt; Awaiting diagnostic command.</p></div><div class="panel-body console-actions"><button id="diagnose" class="primary"><svg><use href="#i-activity"/></svg> Analyze System</button><button id="clear-terminal" class="button">Clear Console</button></div></article><article class="panel"><div class="panel-head"><div><h2><svg><use href="#i-file"/></svg> Suggested Fix</h2><p>SIMULATED REMEDIATION ARTIFACT</p></div></div><div class="panel-body"><p id="fix-summary" class="muted">Analyze the system to identify an active fault and generate a patch.</p><pre id="patch" hidden></pre><button id="copy-patch" class="button" disabled><svg><use href="#i-copy"/></svg> Copy Patch</button></div></article></div>
+        </section>
+        <section id="reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+          <div id="report-summary" class="summary"></div>
+          <div class="secondary-layout"><article class="panel"><div class="panel-head"><div><h2><svg><use href="#i-file"/></svg> Incident History</h2><p>SESSION TIMELINE / MOST RECENT FIRST</p></div></div><div id="incident-list" class="incident-list"></div></article><article class="panel"><div class="panel-head"><div><h2><svg><use href="#i-download"/></svg> Reports &amp; Snapshots</h2><p>EXPORT AND RESTORE</p></div></div><div class="panel-body report-actions"><h3>Post-mortem report</h3><p class="muted">Download the incident timeline, recovery metrics, and remediation notes.</p><div class="actions"><button id="export-md" class="button"><svg><use href="#i-download"/></svg> Markdown</button><button id="export-txt" class="button"><svg><use href="#i-download"/></svg> Text</button></div><hr><h3>Simulation snapshot</h3><p class="muted">Save or restore this session in the current browser. You can also take a portable copy.</p><div class="actions"><button id="save" class="button">Save State</button><button id="load" class="button">Load State</button><button id="export-state" class="button">Export State</button><button id="import-state" class="button">Import State</button><input id="state-file" type="file" accept=".json,application/json" hidden></div></div></article></div>
+        </section>
+        <footer><span>AETHEROPS 3D <b>/</b> SIMULATION ENVIRONMENT</span><span>BUILT BY HASSAN SHAHZADA</span></footer>
+      </main>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><div class="toast">Enable JavaScript to launch the simulator.</div></noscript>
+</body>
+</html>
