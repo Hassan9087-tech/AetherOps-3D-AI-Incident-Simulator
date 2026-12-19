@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AetherOps 3D | Spatial AI Incident War-Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" width="34"><path d="M16 2l12 7v14l-12 7-12-7V9z M16 2v28 M4 9l24 14 M28 9L4 23" fill="none" stroke="#00F0FF" stroke-width="1.5"/></svg>
+  <div><h1>AetherOps 3D</h1><small>Built by Hassan Shahzada</small></div></div>
+ <nav id="tabs"><button data-tab="topology" class="on">Live topology</button><button data-tab="chaos">Chaos lab</button><button data-tab="copilot">AI copilot</button><button data-tab="report">Post-mortem</button></nav>
+ <div id="gauges"></div>
+</header>
+<main data-view="topology">
+ <section id="stage"><div id="scene"></div><div id="banner"></div><div id="chips"></div></section>
+ <aside>
+  <div class="panel view" data-for="topology"><div id="hud"><h2>Node telemetry</h2><p>Click a node in the 3D cluster, or pick one below the scene.</p></div></div>
+  <div class="panel view" data-for="chaos"><h2>Fault injection</h2><div id="faults"></div><button id="heal" class="heal">Deploy Auto-Heal Patch</button><div id="status"></div></div>
+ </aside>
+ <section class="panel view full" data-for="copilot"><h2>Root-cause copilot</h2><p>Rule-based diagnostic engine running in your browser.</p><button id="analyze">Analyze active faults</button><pre id="term">Ready. Inject a fault in Chaos lab, then analyze.</pre><div id="fixes"></div></section>
+ <section class="panel view full" data-for="report"><h2>Incident post-mortem</h2><div id="stats"></div>
+  <div class="row"><button id="md">Export .md</button><button id="txt">Export .txt</button><button id="save">Save snapshot</button><button id="load">Load snapshot</button><button id="reset">Reset data</button></div><p id="note" role="status"></p><div class="scroll"><table id="log"></table></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="js/backend-engine.js"></script>
+<script src="js/three-scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
